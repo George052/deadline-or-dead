@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deadline or Dead — 拖延症求生行事曆</title>
+    <meta
+      name="description"
+      content="專為容易拖延、缺乏時間觀念的大學生設計的逆向排程行事曆。自動計算強制動工日、拖延警報、緊急警報與最終截止日，搭配毒舌提醒與即時倒數儀表板，幫你在死線前活下來。"
+    />
+    <meta
+      name="keywords"
+      content="拖延症, 行事曆, 逆向排程, 大學生, Deadline, 待辦事項, 截止倒數"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="Deadline or Dead — 拖延症求生行事曆" />
+    <meta
+      property="og:description"
+      content="專為大學生設計的逆向排程行事曆，自動倒推 D-7、D-3、D-1 與死線當天，搭配即時倒數儀表板與毒舌警報系統。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Deadline or Dead — 拖延症求生行事曆" />
+    <meta
+      name="twitter:description"
+      content="專為大學生設計的逆向排程行事曆，專治各種「明天再做」。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar" id="top">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand-wordmark">Deadline or Dead</a>
+
+        <nav class="topbar-nav" aria-label="主導覽">
+          <button type="button" class="nav-link" data-scroll="notifications-section">
+            警報中心
+          </button>
+          <button type="button" class="nav-link" data-scroll="calendar-section">
+            月曆總覽
+          </button>
+          <button type="button" class="nav-link" data-scroll="upcoming-section">
+            求生清單
+          </button>
+          <button type="button" class="nav-link" id="open-rules-desktop">
+            排程規則
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-ghost-mobile" id="open-rules-mobile">
+            排程規則
+          </button>
+          <button type="button" class="btn-primary" id="open-new-task-top">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            <span>新增任務</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-stack">
+      <!-- Intro Banner -->
+      <section class="intro-banner" aria-label="網站簡介">
+        <div class="intro-content">
+          <p class="intro-kicker">
+            拖延症求生行事曆 · 今日日期 <span class="mono-tabular" id="today-label"></span>
+          </p>
+          <h1 class="intro-title">
+            別再問「明天再做」行不行，死線不會等任何人
+          </h1>
+          <p class="intro-desc">
+            輸入截止日期與時間，自動幫你倒推
+            <strong class="tag-green">D-7 強制動工</strong>、
+            <strong class="tag-yellow">D-3 拖延警報</strong>、
+            <strong class="tag-orange">D-1 緊急警報</strong> 與
+            <strong class="tag-red">D-0 最終截止日</strong>。
+          </p>
+        </div>
+      </section>
+
+      <!-- 1. Countdown Dashboard -->
+      <section
+        id="dashboard-section"
+        class="dashboard-grid"
+        aria-label="截止倒數儀表板"
+      ></section>
+
+      <!-- Immediate <7 Days Alert Banner -->
+      <section
+        id="immediate-alert-section"
+        class="immediate-alert-stack"
+        aria-label="即時拖延警報"
+      ></section>
+
+      <!-- 2 & 3. In-App Notification Center -->
+      <section
+        id="notifications-section"
+        class="panel"
+        aria-label="站內警報通知區"
+      ></section>
+
+      <!-- Workspace Grid: Calendar + Task List -->
+      <div class="workspace-grid">
+        <section
+          id="calendar-section"
+          class="panel calendar-panel"
+          aria-label="月曆總覽"
+        ></section>
+
+        <aside
+          id="upcoming-section"
+          class="panel upcoming-panel"
+          aria-label="求生任務清單"
+        ></aside>
+      </div>
+    </main>
+
+    <footer class="container site-footer">
+      <span>
+        Deadline or Dead — 靜態獨立版 · 所有資料皆儲存於你的瀏覽器 localStorage，重新整理也不會消失。
+      </span>
+      <button type="button" class="footer-link" id="open-rules-footer">
+        查看逆向排程規則
+      </button>
+    </footer>
+
+    <!-- Task Add / Edit Modal -->
+    <div
+      id="task-form-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-form-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="task-form-title" class="modal-title">新增求生任務</h2>
+            <p id="task-form-subtitle" class="modal-subtitle">
+              只需填入截止時間，系統會自動幫你倒推強制動工日與各級警報。
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-icon-close"
+            data-close-modal="task-form-modal"
+            aria-label="關閉表單"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="task-form" class="form-stack" novalidate>
+          <div class="field-group">
+            <label for="task-title-input" class="field-label">
+              任務名稱 <span class="required-mark">*</span>
+            </label>
+            <input
+              id="task-title-input"
+              type="text"
+              class="text-input"
+              placeholder="例如：計算機網路期末報告、微積分小考複習"
+              required
+            />
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="task-date-input" class="field-label">
+                截止日期 <span class="required-mark">*</span>
+              </label>
+              <input
+                id="task-date-input"
+                type="date"
+                class="text-input mono-tabular"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="task-time-input" class="field-label">
+                截止時間 <span class="required-mark">*</span>
+              </label>
+              <input
+                id="task-time-input"
+                type="time"
+                class="text-input mono-tabular"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">任務狀態</span>
+            <div class="status-segment" id="form-status-segment" role="group" aria-label="選擇任務狀態">
+              <button type="button" class="status-seg-btn" data-form-status="not_started">
+                未開始
+              </button>
+              <button type="button" class="status-seg-btn" data-form-status="in_progress">
+                進行中
+              </button>
+              <button type="button" class="status-seg-btn" data-form-status="completed">
+                已完成
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="task-note-input" class="field-label">
+              備註 / 教授要求（選填）
+            </label>
+            <textarea
+              id="task-note-input"
+              rows="2"
+              class="text-input textarea-input"
+              placeholder="例如：需繳交 PDF、字體 12pt、遲交一分鐘扣十分..."
+            ></textarea>
+          </div>
+
+          <div id="form-immediate-warning" class="hidden"></div>
+          <div id="form-schedule-preview" class="preview-box"></div>
+          <p id="form-error-msg" class="form-error hidden"></p>
+
+          <div class="modal-footer-actions">
+            <button
+              type="button"
+              class="btn-secondary"
+              data-close-modal="task-form-modal"
+            >
+              取消
+            </button>
+            <button type="submit" class="btn-primary" id="task-form-submit-btn">
+              建立任務與排程
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Task Detail Modal -->
+    <div
+      id="task-detail-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-detail-title"
+    >
+      <div class="modal-card" id="task-detail-content"></div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div
+      id="rules-modal"
+      class="modal-backdrop hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rules-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="rules-modal-title" class="modal-title">逆向排程求生法則</h2>
+            <p class="modal-subtitle">
+              不用思考何時開始，只要填上截止時間，系統會逼你面對現實。
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn-icon-close"
+            data-close-modal="rules-modal"
+            aria-label="關閉視窗"
+          >
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="rules-modal-list" class="rules-list"></div>
+
+        <div class="rules-callout">
+          <strong>如果新增任務時距離死線已不足 7 天怎麼辦？</strong>
+          <p>
+            系統不會假裝沒事！只要距離截止日小於 7 天，首頁的「即時警報雷達」與「站內警報通知區」會立即亮起當前所屬的緊急階段與毒舌提醒，不讓你等到下一個排程日才發現來不及。
+          </p>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button
+            type="button"
+            class="btn-primary"
+            data-close-modal="rules-modal"
+          >
+            了解，我會準時動工（大概吧）
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
